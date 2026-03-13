@@ -57,7 +57,7 @@ This lab provides a full-stack Android security testing environment running on a
 │  ┌─────────┐  ┌──────────────────┐  │
 │  │  Burp   │  │  Frida / Objection│  │
 │  │  Suite  │  │  JADX / APKTool  │  │
-│  │ :8080   │  │  ADB             │  │
+│  │ :45678   │  │  ADB             │  │
 │  └────┬────┘  └────────┬─────────┘  │
 │       │                │            │
 │       └────────┬───────┘            │
@@ -68,7 +68,7 @@ This lab provides a full-stack Android security testing environment running on a
 │    Android Emulator (Pixel 5)       │
 │    API 33 – x86_64 – Rooted         │
 │                                     │
-│  Proxy → 10.0.2.2:8080              │
+│  Proxy → 10.0.2.2:45678              │
 │  System CA → Burp cert installed    │
 │  Frida Server → /data/local/tmp/    │
 └─────────────────────────────────────┘
@@ -220,8 +220,10 @@ id
 **Proxy listener (host):**
 
 ```
-Listener: 127.0.0.1:8080
+Listener: 127.0.0.1:45678
 ```
+
+> 💡 **Why port `45678`?** Port `8080` is a well-known HTTP proxy port — it's commonly scanned, flagged by some AV/EDR solutions, and blocked on certain networks. Port `45678` sits in the high registered range (1024–49151) with no IANA service assignment, making it less likely to conflict with other services or trigger automated scanners in a lab environment. You can use any unassigned port above `1024` — just keep it consistent across both Burp and the emulator proxy settings.
 
 **Emulator proxy settings:**
 
@@ -229,7 +231,7 @@ Navigate to: Extended Controls → Settings → Proxy → Manual Proxy Configura
 
 ```
 Host: 10.0.2.2
-Port: 8080
+Port: 45678
 ```
 
 > `10.0.2.2` is the Android emulator's loopback alias for the host machine.
@@ -634,8 +636,8 @@ Failed to connect to remote frida-server
 
 ### HTTPS traffic not appearing in Burp
 
-1. Confirm proxy settings on emulator: `10.0.2.2:8080`
-2. Confirm Burp listener is bound to `127.0.0.1:8080`
+1. Confirm proxy settings on emulator: `10.0.2.2:45678`
+2. Confirm Burp listener is bound to `127.0.0.1:45678`
 3. Verify Burp CA is in **System** trusted certificates (not just User)
 4. Test plain HTTP first: `adb shell curl http://neverssl.com`
 
@@ -690,4 +692,4 @@ frida -U -f com.target.package -l custom_pinning_bypass.js
 
 ---
 
-*Maintained by [your handle] · Contributions welcome via pull request*
+*Maintained by **NiceTryNT** · Contributions welcome via pull request*
